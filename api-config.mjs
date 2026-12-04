@@ -1,1 +1,1 @@
-export const API_BASE="https://alfred-receivers-forth-birthday.trycloudflare.com";
+export const API_BASE="https://inform-people-techrepublic-enables.trycloudflare.com";
