@@ -1,12 +1,12 @@
 import {whatsappLink} from './whatsapp.mjs';
-import {createDeclarations} from './declarations-ui.mjs?v=1796385621812';
-import {createCourseManagement} from './course-management-ui.mjs?v=1796385621812';
-import {elapsedCourseTime} from './course-time.mjs?v=1796385621812';
-import {API_BASE as CONFIGURED_API_BASE} from './api-config.mjs?v=1796385621812';
+import {createDeclarations} from './declarations-ui.mjs?v=1796651017805';
+import {createCourseManagement} from './course-management-ui.mjs?v=1796651017805';
+import {elapsedCourseTime} from './course-time.mjs?v=1796651017805';
+import {API_BASE as CONFIGURED_API_BASE} from './api-config.mjs?v=1796651017805';
 let API_BASE=CONFIGURED_API_BASE;
 // Consulta o destino atual a cada abertura, sem reutilizar o endereço de um túnel anterior.
 if(API_BASE){try{const config=await fetch(new URL('./api-endpoint.json?t='+Date.now(),import.meta.url),{cache:'no-store'});if(config.ok){const value=await config.json();if(/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(value.apiBase))API_BASE=value.apiBase;}}catch{}}
-import {statusLabel,statusOptions,matchesStatus,matchesSelection,statusSummary,studentStatusSummary,consensusStatus,statusTone} from './status-display.mjs?v=1796385621812';
+import {statusLabel,statusOptions,matchesStatus,matchesSelection,statusSummary,studentStatusSummary,consensusStatus,statusTone} from './status-display.mjs?v=1796651017805';
 const $=s=>document.querySelector(s);let records=[],groups=[],page=1,selected=null,isAdmin=false,canIssueDeclarations=false;
 const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const money=n=>n===null||n===undefined?'Não informado':Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -24,7 +24,7 @@ async function api(path,body,options={}){
  return value;
 }
 function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;setTimeout(()=>$('#toast').hidden=true,6000);}
-function showLogin(){isAdmin=false;canIssueDeclarations=false;declarationManager.reset();courseManager.reset();records=[];groups=[];$('#cards').replaceChildren();$('#detail-content').replaceChildren();$('#contact-dialog').close();$('#contact-edit-form').reset();$('#detail').close();$('#users-list').replaceChildren();$('#history-list').replaceChildren();$('#user-form').reset();$('#dashboard').hidden=true;$('#login').hidden=false;}
+function showLogin(){isAdmin=false;canIssueDeclarations=false;declarationManager.reset();courseManager.reset();records=[];groups=[];$('#cards').replaceChildren();$('#detail-content').replaceChildren();$('#contact-dialog').close();$('#contact-edit-form').reset();$('#detail').close();$('#users-list').replaceChildren();$('#history-list').replaceChildren();$('#user-form').reset();$('#password-form').reset();$('#password-dialog').close();$('#dashboard').hidden=true;$('#login').hidden=false;}
 function badge(value,field,withCategory=false){value=statusLabel(field,value);const tone=statusTone(field,value);const category=withCategory?({STATUS_FINANCEIRO:'Financeiro',TEM_CONTRATO:'Contrato',STATUS:'Acadêmico'}[field]||''):'';return `<span class="badge ${tone}">${category?escape(category)+': ':''}${escape(value)}</span>`;}
 function consensusBadges(members){return ['STATUS_FINANCEIRO','TEM_CONTRATO','STATUS'].map(field=>badge(consensusStatus(members,field),field,true)).join('');}
 function filterValues(id){return [...$('#'+id).selectedOptions].map(option=>option.value).filter(Boolean);}
@@ -150,7 +150,7 @@ function showView(view){
 }
 async function loadUsers(){
  const data=await api('admin/users');
- $('#users-list').innerHTML=data.users.map(u=>`<tr><td><strong>${escape(u.username)}</strong></td><td>${u.admin?'Administrador':'Usuário'}</td><td><input type="checkbox" data-declaration-user="${escape(u.username)}" aria-label="Emitir declarações: ${escape(u.username)}" ${u.admin||u.canIssueDeclarations?'checked':''} ${u.admin?'disabled':''}></td><td>${escape(timeStamp(u.lastLogin))}</td></tr>`).join('')||'<tr><td colspan="4">Nenhum usuário cadastrado.</td></tr>';
+ $('#users-list').innerHTML=data.users.map(u=>`<tr><td><strong>${escape(u.username)}</strong></td><td>${u.admin?'Administrador':'Usuário'}</td><td><input type="checkbox" data-declaration-user="${escape(u.username)}" aria-label="Emitir declarações: ${escape(u.username)}" ${u.admin||u.canIssueDeclarations?'checked':''} ${u.admin?'disabled':''}></td><td>${escape(timeStamp(u.lastLogin))}</td><td><button type="button" class="ghost" data-password-user="${escape(u.username)}">Redefinir senha</button></td></tr>`).join('')||'<tr><td colspan="5">Nenhum usuário cadastrado.</td></tr>';
  const selectedUser=$('#history-user').value;$('#history-user').length=1;
  for(const u of data.users)$('#history-user').add(new Option(u.username,u.username));
  if(selectedUser&&data.users.some(u=>u.username===selectedUser))$('#history-user').value=selectedUser;
@@ -164,7 +164,7 @@ async function loadHistory(){
  if(request!==settingsRequest)return;
  historyTotal=data.total;const pages=Math.max(1,Math.ceil(data.total/data.pageSize));
  if(historyPage>pages){historyPage=pages;return loadHistory();}
- const labels={contacts:'Atualização de contatos',login:'Login',logout:'Saída',user_created:'Cadastro de usuário',declaration_permission:'Permissão de declarações',review:'Acompanhamento',import:'Importação da base'};
+ const labels={contacts:'Atualização de contatos',login:'Login',logout:'Saída',user_created:'Cadastro de usuário',password_reset:'Redefinição de senha',declaration_permission:'Permissão de declarações',review:'Acompanhamento',import:'Importação da base'};
  $('#history-list').innerHTML=data.rows.map(r=>`<tr><td class="when">${escape(timeStamp(r.created))}</td><td><strong>${escape(r.author)}</strong></td><td><span class="badge">${escape(labels[r.action]||r.action)}</span></td><td>${escape(r.summary)}${r.student?`<small>${escape(r.student.name)} · ID ${escape(r.student.id)}<br>${escape(r.student.course)}</small>`:r.action==='review'?'<small>Vínculo fora da base atual.</small>':''}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Nenhum registro para este filtro.</td></tr>';
  $('#history-count').textContent=data.total+' registro(s)';$('#history-page').textContent=historyPage+' de '+pages;
  $('#history-prev').disabled=historyPage<=1;$('#history-next').disabled=historyPage>=pages;
@@ -201,6 +201,21 @@ $('#users-list').addEventListener('change',async event=>{
   }catch(error){checkbox.checked=!enabled;throw error;}
   finally{checkbox.disabled=false;}
  });
+});
+$('#users-list').addEventListener('click',event=>{
+ const button=event.target.closest('[data-password-user]');if(!button)return;
+ const form=$('#password-form');form.reset();form.elements.username.value=button.dataset.passwordUser;$('#password-error').textContent='';$('#password-dialog').showModal();form.elements.password.focus();
+});
+function closePasswordDialog(){ $('#password-dialog').close();$('#password-form').reset();$('#password-error').textContent=''; }
+$('#password-close').onclick=closePasswordDialog;
+$('#password-cancel').onclick=closePasswordDialog;
+$('#password-dialog').addEventListener('close',()=>$('#password-form').reset());
+$('#password-form').addEventListener('submit',async event=>{
+ event.preventDefault();const form=event.target,button=form.querySelector('[type="submit"]');$('#password-error').textContent='';
+ if(form.elements.password.value!==form.elements.confirmation.value){$('#password-error').textContent='As senhas não coincidem.';return;}
+ button.disabled=true;
+ try{const result=await api('admin/users/password',{username:form.elements.username.value,password:form.elements.password.value});closePasswordDialog();if(result.self)showLogin();else await loadUsers();toast('Senha redefinida. Entre novamente com a nova senha.');}
+ catch(error){$('#password-error').textContent=error.message;}finally{button.disabled=false;}
 });
 $('#refresh-users').onclick=()=>settingsAction(loadUsers);
 $('#refresh-history').onclick=()=>settingsAction(loadHistory);
