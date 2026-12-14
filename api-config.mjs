@@ -1,1 +1,1 @@
-export const API_BASE="https://distributions-revenue-earnings-crm.trycloudflare.com";
+export const API_BASE="https://mazda-celtic-gazette-adware.trycloudflare.com";
