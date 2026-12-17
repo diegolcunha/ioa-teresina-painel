@@ -1,1 +1,1 @@
-export const API_BASE="https://zinc-located-pdf-marijuana.trycloudflare.com";
+export const API_BASE="https://resistance-issued-rail-inventory.trycloudflare.com";
