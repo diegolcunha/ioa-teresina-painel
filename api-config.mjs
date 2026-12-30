@@ -1,1 +1,1 @@
-export const API_BASE="https://warned-processor-retention-broader.trycloudflare.com";
+export const API_BASE="https://embassy-clients-thu-merchants.trycloudflare.com";
